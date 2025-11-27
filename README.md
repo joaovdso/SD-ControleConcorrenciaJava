@@ -1,29 +1,45 @@
 # SD-ControleConcorrenciaJava
 
 Análise Comparativa entre Carro.java e CarroLock.java
-1. Carro.java (uso de Semaphore)
+1. Carro.java – Controle por Semaphore
 
-O programa utiliza um Semaphore com 10 permissões, representando o número de vagas disponíveis no estacionamento:
+O programa utiliza um Semaphore com 10 permissões, representando as vagas do estacionamento:
 
 private static Semaphore estacionamento = new Semaphore(10);
 
 
-Cada thread chama acquire() para ocupar uma vaga e release() para liberá-la. Como o semaphore é static, o recurso é realmente compartilhado entre todas as threads.
+Cada thread (carro) chama:
 
-Resultado:
-Somente 10 carros podem acessar simultaneamente o estacionamento, enquanto os demais aguardam. A implementação está correta para simular um recurso limitado.
+acquire() para tentar ocupar uma vaga;
 
-2. CarroLock.java (uso de ReentrantLock)
+release() para liberá-la após o uso.
 
-O programa utiliza um ReentrantLock, porém da seguinte forma:
+Como o semaphore é estático, todas as threads realmente compartilham o mesmo recurso. Assim, no máximo 10 carros entram simultaneamente, enquanto os demais aguardam.
+A implementação é correta e representa fielmente um recurso limitado.
+
+2. CarroLock.java – Controle por ReentrantLock
+
+O programa usa um ReentrantLock, porém de forma individual:
 
 private Lock estacionamento = new ReentrantLock();
 
 
-Como o lock não é static, cada thread cria seu próprio lock. Isso anula totalmente a ideia de concorrência, pois:
+Cada thread cria seu próprio lock, o que causa os seguintes problemas:
 
-Não há compartilhamento do recurso.
+O lock não é compartilhado entre os carros.
 
-Nenhuma thread bloqueia outra.
+Não existe disputa real pelo recurso.
 
-Todas entram “ocupando vaga” ao mesmo tempo.
+Todas as threads entram simultaneamente sem qualquer bloqueio.
+
+O programa não limita vagas nem controla concorrência.
+
+Para funcionar corretamente, o lock teria de ser static e deveria existir um contador de vagas manual, já que ReentrantLock não controla quantidade de permissões.
+
+3. Conclusão
+
+Carro.java implementa corretamente o controle de acesso concorrente usando Semaphore, simulando um estacionamento real com limite de vagas.
+
+CarroLock.java não controla concorrência, pois cada thread possui seu próprio lock. O recurso não é compartilhado e não há limitação de acesso.
+
+Assim, para esse tipo de problema (recurso limitado), o uso de Semaphore é a solução adequada.
